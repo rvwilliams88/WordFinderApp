@@ -1,0 +1,40 @@
+﻿@page "/"
+@inject NavigationManager Navigation
+<PageTitle>Home</PageTitle>
+
+<h1>WordFinder App</h1>
+
+This app has two ways to find words. The first is a word search using the Datamuse API. The second is a pattern match using a local dictionary file.  You may
+choose either option from the navigation menu on the left.  The word search is a simple example of using an external API, while the pattern match is a more 
+complex example of using a local dictionary file to find words that match a given pattern.
+
+<div style="margin-top: 2rem;">
+    <center>
+    <label>
+    <input type="radio" name="application" value="datamuse"
+           @onchange="NavigateToPage" />
+    Word Search
+</label>
+
+<br />
+
+<label>
+    <input type="radio" name="application" value="wordfinder"
+           @onchange="NavigateToPage" />
+    Word Finder
+</label>
+</center>
+</div>
+
+@code {
+    private void NavigateToPage(ChangeEventArgs e)
+    {
+        string? page = e.Value?.ToString();
+
+        if (page == "datamuse" || page == "wordfinder")
+        {
+            Navigation.NavigateTo(page);
+        }
+    }
+}
+

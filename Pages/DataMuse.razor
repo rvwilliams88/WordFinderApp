@@ -1,0 +1,151 @@
+﻿@page "/datamuse"
+@inject NavigationManager Navigation
+@inject Services.DataMuseService DataMuseService
+<div class="page-container">
+<PageTitle>Word Search</PageTitle>
+<h1>Word Search</h1>
+
+<p>
+    On this page you are able to search for words and phrases
+    that match a particular requirement.
+
+    The search is performed using the Datamuse API, which is
+    a free API that provides a variety of word-finding capabilities.
+
+    You may enter a word or phrase in the search box below.
+</p>
+
+<p>
+    <label for="wordInput">Enter a word or phrase to use for this earch:</label>
+    <input id="wordInput" type="text"
+           placeholder="Enter a word or phrase..."
+           @bind="savedWord"
+           @bind:onchange="SaveWord" />
+</p>
+
+<p>
+    <label for="searchType">Choose a search type from the dropdown list:</label>
+    <select id="searchType" @bind:onchange="SaveOption" @bind="searchType">
+        <option value="">Select a search type</option>
+        <option value="ml">Means like</option>
+        <option value="rel_trg">Related to</option>
+        <option value="rel_jja">Related adjective</option>
+        <option value="rel_jjb">Related adverb</option>
+    </select>
+    
+</p>
+<p>
+    <label for="numberInput">Number of results to return (optional, maximum value 100)</label>
+    <input id="numberInput" type="number"
+           placeholder="Enter a number..."
+           @bind:onchange="SaveNumber"
+           @bind="maxResults"/>
+    
+</p>
+<div class="container">
+    <div>
+        <button class="btn btn-primary"
+                @onclick="DoSearch"
+                disabled="@isSearching">
+            @(isSearching ? "Searching..." : "Search")
+        </button>
+    </div>
+    @if (!string.IsNullOrEmpty(errorMessage))
+    {
+        <p class="text-danger" role="alert">@errorMessage</p>
+    }
+    <div>
+    <button class="btn btn-primary"
+            @onclick="ResetSearch"
+            disabled="@isResetting">
+        Reset
+    </button>
+    </div>
+</div>
+
+
+@if (results != null && results.Count > 0)
+{
+    <h3>DataMuse Results</h3>
+
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Word</th>
+                <th>Score</th>
+                <th>Tags</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in results)
+            {
+                <tr>
+                    <td>@item.Word</td>
+                    <td>@item.Score</td>
+                    <td>@string.Join(", ", item.Tags)</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+    <div class="footer">
+        <button class="btn btn-primary"
+                @onclick="ReturnHome">
+            Home
+        </button>
+    </div>
+</div>
+@code {
+    private string savedWord = string.Empty;
+    private string searchType = string.Empty;
+    private int maxResults = 0;
+    List<Models.DataMuseResults> results = new List<Models.DataMuseResults>();
+
+    private void SaveOption(ChangeEventArgs e)
+    {
+        searchType = e.Value?.ToString() ?? string.Empty;
+    }
+
+    private void SaveWord(ChangeEventArgs e)
+    {
+        savedWord = e.Value?.ToString() ?? string.Empty;
+    }
+    string errorMessage = string.Empty;
+    private bool isSearching = false;
+    private async Task DoSearch()
+    {
+        isSearching = true;
+        errorMessage = string.Empty;
+        if (string.IsNullOrEmpty(savedWord) || string.IsNullOrEmpty(searchType))
+        {
+            errorMessage = "Please enter a word and select a search type.";
+            isSearching = false;
+            return;
+        }
+        results = await DataMuseService.SearchWords(searchType, savedWord, maxResults);
+        isSearching = false;
+    }
+
+    private void SaveNumber(ChangeEventArgs e)
+    {
+        if (int.TryParse(e.Value?.ToString(), out int number))
+        {
+            maxResults = number <= 100 ? number : 100;
+        }
+    }
+    bool isResetting = false;
+    private void ResetSearch()
+    {
+        isResetting = true;
+        savedWord = string.Empty;
+        searchType = string.Empty;
+        errorMessage = string.Empty;
+        results = [];
+        isResetting = false;
+    }
+
+    private void ReturnHome()
+    {
+        Navigation.NavigateTo("/");
+    }
+}

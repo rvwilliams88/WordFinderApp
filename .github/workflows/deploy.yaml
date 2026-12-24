@@ -1,0 +1,57 @@
+name: Deploy Blazor to GitHub Pages
+
+on:
+  push:
+    branches:
+      - master
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '11.0.x'
+
+      - name: Publish Blazor
+        run: dotnet publish WordFinderApp.csproj -c Release -o publish
+
+      - name: Prepare GitHub Pages files
+        shell: bash
+        run: |
+          SITE_DIR="publish/wwwroot"
+          REPO_NAME="${GITHUB_REPOSITORY##*/}"
+          sed -i "s|<base href=\"/\" />|<base href=\"/$REPO_NAME/\" />|" "$SITE_DIR/index.html"
+          touch "$SITE_DIR/.nojekyll"
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload website
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: publish/wwwroot
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Deploy website
+        id: deployment
+        uses: actions/deploy-pages@v4

@@ -1,0 +1,59 @@
+/* CSS for DataMuse component */
+p, input{
+    color:cornflowerblue;
+}
+p {
+    font-family: Roboto;
+    font-size: 1.25rem;
+}
+input, select{
+    font-size:1rem;
+    font-family:Roboto;
+}
+h1 {
+    color:dodgerblue;
+}
+input::placeholder {
+    color: lightskyblue;
+    font-size: 1rem;
+    font-family: Roboto;
+}
+select {
+    color: cornflowerblue;
+    font-size: 1rem;
+    font-family: Roboto;
+}
+    select option {
+        color: cornflowerblue;
+    }
+    select:focus {
+        font-weight:bold;
+    }
+.page-container {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+.footer {
+    margin-top: auto;
+    text-align: start;
+    padding: 20px;
+}
+.container {
+    display: flex; /* Enables horizontal layout */
+    gap: 0px; /* Space between divs */
+}
+    .container div {
+        margin: 0px 10px 10px 10px;
+        padding: 0px;
+        font-size: 30px;
+    }
+
+.box {
+    flex: 1; /* Equal width for both divs */
+    padding: 10px;
+    background: #e0e0e0;
+    border: 1px solid #ccc;
+    text-align: start;
+}
