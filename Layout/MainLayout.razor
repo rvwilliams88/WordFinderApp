@@ -1,0 +1,27 @@
+﻿@inherits LayoutComponentBase
+<div id="" app">
+    <header class="topbar">
+        <a href="">
+            <div class="img-container">
+                <img src="images/crossword.png" />
+            </div>
+        </a>
+        <div class="navigation">
+            <NavLink class="nav-tab" href="" Match="NavLinkMatch.All">
+                Home
+            </NavLink>
+
+            <NavLink href="datamuse" class="nav-tab">
+                Datamuse
+            </NavLink>
+
+            <NavLink href="pattern" class="nav-tab">
+                Pattern Search
+            </NavLink>
+        </div>
+    </header>
+
+    <main class="content">
+        @Body
+    </main>
+</div>
