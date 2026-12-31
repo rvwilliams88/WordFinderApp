@@ -1,4 +1,11 @@
 /* CSS for MainLayout component */
+
+#app {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
 .topbar {
     display: flex;
     align-items: center;
@@ -33,6 +40,9 @@
 
 .content {
     padding: 20px;
+    display: flex;
+    flex: 1;
+    min-height: 0;
 }
 
 .img-container {
